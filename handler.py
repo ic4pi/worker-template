@@ -1,18 +1,47 @@
-"""Example handler file."""
-
+import torch
 import runpod
+from diffusers import WanPipeline, AutoencoderKLWan
+from diffusers.utils import export_to_video
 
-# If your handler runs inference on a model, load the model here.
-# You will want models to be loaded into memory before starting serverless.
+MODEL_ID = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
+
+vae = AutoencoderKLWan.from_pretrained(MODEL_ID, subfolder="vae", torch_dtype=torch.float32)
+pipe = WanPipeline.from_pretrained(MODEL_ID, vae=vae, torch_dtype=torch.bfloat16)
+pipe.to("cuda")
 
 
-def handler(job):
-    """Handler function that will be used to process jobs."""
-    job_input = job["input"]
+def handler(event):
+    job_input = event.get("input", {})
 
-    name = job_input.get("name", "World")
+    prompt = job_input.get("prompt", "")
+    if not prompt:
+        return {"error": "Missing 'prompt' in input."}
 
-    return f"Hello, {name}!"
+    negative_prompt = job_input.get("negative_prompt", "")
+    height = job_input.get("height", 704)
+    width = job_input.get("width", 1280)
+    num_frames = job_input.get("num_frames", 121)
+    num_inference_steps = job_input.get("num_inference_steps", 50)
+    guidance_scale = job_input.get("guidance_scale", 5.0)
+
+    output = pipe(
+        prompt=prompt,
+        negative_prompt=negative_prompt,
+        height=height,
+        width=width,
+        num_frames=num_frames,
+        guidance_scale=guidance_scale,
+        num_inference_steps=num_inference_steps,
+    ).frames[0]
+
+    output_path = "/tmp/output.mp4"
+    export_to_video(output, output_path, fps=24)
+
+    import base64
+    with open(output_path, "rb") as f:
+        video_b64 = base64.b64encode(f.read()).decode("utf-8")
+
+    return {"video_base64": video_b64}
 
 
 runpod.serverless.start({"handler": handler})
