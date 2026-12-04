@@ -1,94 +1,82 @@
-/* SemantiQ — interactions */
+/* Clicktator — interactions */
 (() => {
   'use strict';
   // Where "Send request" goes. Set FORM_ENDPOINT (Formspree, Basin, your API) to post JSON; otherwise it opens an email.
-  const CONTACT_EMAIL = 'hello@semantiq.example';
+  const CONTACT_EMAIL = 'hello@clicktator.co';
   const FORM_ENDPOINT = document.getElementById('contact-form')?.dataset.endpoint || '';
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const COLORS = { ion: css('--ion'), plasma: css('--plasma'), flux: css('--flux') };
+  const COLORS = { cyan: css('--cyan'), amber: css('--amber'), pink: css('--pink') };
   $('#yr').textContent = new Date().getFullYear();
 
-  /* ---------- Hero lattice: a 3D topic graph ---------- */
-  (function lattice() {
-    const cv = $('#lattice'); if (!cv) return;
+  /* ---------- Hero haze: fog that catches laser beams ---------- */
+  (function haze() {
+    const cv = $('#haze'); if (!cv) return;
     const ctx = cv.getContext('2d');
-    const terms = ['search intent','topical authority','schema','entities','AI answers','core web vitals','near me','pricing','vs','how it works','reviews','conversion','internal links','best for'];
-    const palette = [COLORS.ion, COLORS.plasma, COLORS.flux];
-    let mobileL = false, W, H, DPR, R, cx, cy, nodes = [], t0 = performance.now(), running = true, visible = true;
-    const mouse = { x: 0, y: 0, tx: 0, ty: 0, active: false };
-
+    const fog = document.createElement('canvas'), fx = fog.getContext('2d');
+    const lit = document.createElement('canvas'), lx = lit.getContext('2d');
+    const spr = document.createElement('canvas'); spr.width = spr.height = 128;
+    { const g = spr.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.5, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+    const S = .5; let W, H, w, h, puffs = [], visible = true, running = true, last = performance.now(), T = 0;
+    const mouse = { x: .5, tx: .5 };
+    // origin x,y (fraction of hero), aim angle, sweep, speed, rgb
+    const BEAMS = [
+      { x: .06, y: -.08, a: 1.05, sw: .22, sp: .21, c: '255,46,136' },
+      { x: .94, y: -.08, a: 2.05, sw: .24, sp: .17, c: '61,245,255' },
+      { x: 1.04, y: .93, a: 3.3, sw: .06, sp: .11, c: '255,181,71' }
+    ];
     function build() {
-      DPR = Math.min(devicePixelRatio || 1, 2);
       W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      const mobile = W < 860; mobileL = mobile;
-      R = Math.min(W * (mobile ? .55 : .3), H * .42);
-      cx = mobile ? W * .62 : W * .74; cy = mobile ? H * .22 : H * .5;
-      const N = mobile ? 46 : 84; nodes = [];
-      for (let i = 0; i < N; i++) {
-        // fibonacci sphere with jitter so clusters feel organic
-        const k = i + .5, phi = Math.acos(1 - 2 * k / N), th = Math.PI * (1 + Math.sqrt(5)) * k;
-        const r = .7 + Math.random() * .35;
-        nodes.push({
-          x: Math.cos(th) * Math.sin(phi) * r, y: Math.sin(th) * Math.sin(phi) * r, z: Math.cos(phi) * r,
-          c: palette[i % 3], s: 1 + Math.random() * 1.8,
-          label: i % 6 === 0 ? terms[(i / 6) % terms.length | 0] : null, d: Math.random()
-        });
-      }
-    }
-    const ease = t => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
-
-    function frame(now) {
-      const t = (now - t0) / 1000;
-      ctx.clearRect(0, 0, W, H);
-      mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
-      const ry = (reduced ? .6 : t * .12) + mouse.x * .6, rx = -.25 + mouse.y * .4;
-      const cY = Math.cos(ry), sY = Math.sin(ry), cX = Math.cos(rx), sX = Math.sin(rx);
-      const P = nodes.map(n => {
-        const grow = reduced ? 1 : ease((t - n.d * .5) / 1.6);
-        let x = n.x * cY - n.z * sY, z = n.x * sY + n.z * cY, y = n.y * cX - z * sX; z = n.y * sX + z * cX;
-        const f = 2.6 / (2.6 - z);
-        return { sx: cx + x * R * f * grow, sy: cy + y * R * f * grow, z, f, n, a: grow };
+      const D = Math.min(devicePixelRatio || 1, 1.5);
+      cv.width = W * D; cv.height = H * D; ctx.setTransform(D, 0, 0, D, 0, 0);
+      w = fog.width = lit.width = Math.ceil(W * S); h = fog.height = lit.height = Math.ceil(H * S);
+      // clumpy haze: denser near the floor, with gaps so beams break up
+      puffs = Array.from({ length: W < 860 ? 22 : 34 }, () => {
+        const low = Math.random();
+        return { x: Math.random() * w, y: h * (.15 + Math.pow(low, .6) * .95), r: (.12 + Math.random() * .3) * Math.max(w, h) * .5,
+          v: (.2 + Math.random() * .6) * (Math.random() < .5 ? -1 : 1), a: .22 + Math.pow(Math.random(), 1.5) * .6, ph: Math.random() * 6.28 };
       });
-      // links
-      ctx.lineWidth = 1;
-      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
-        const a = P[i], b = P[j], dx = a.n.x - b.n.x, dy = a.n.y - b.n.y, dz = a.n.z - b.n.z, d = dx*dx + dy*dy + dz*dz;
-        if (d < .22) {
-          const alpha = (1 - d / .22) * (mobileL ? .25 : .45) * ((a.z + b.z) / 4 + .6) * Math.min(a.a, b.a);
-          const g = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy);
-          g.addColorStop(0, a.n.c); g.addColorStop(1, b.n.c);
-          ctx.strokeStyle = g; ctx.globalAlpha = Math.max(alpha, 0);
-          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
-        }
+    }
+    function beam(b, t) {
+      const ox = b.x * w, oy = b.y * h, len = Math.hypot(w, h) * 1.3;
+      const ang = b.a + Math.sin(t * b.sp + b.x * 3) * b.sw + (mouse.x - .5) * .18, spread = .02;
+      const g = lx.createLinearGradient(ox, oy, ox + Math.cos(ang) * len, oy + Math.sin(ang) * len);
+      g.addColorStop(0, `rgba(${b.c},.95)`); g.addColorStop(.6, `rgba(${b.c},.5)`); g.addColorStop(1, `rgba(${b.c},0)`);
+      lx.fillStyle = g; lx.beginPath(); lx.moveTo(ox, oy);
+      lx.lineTo(ox + Math.cos(ang - spread) * len, oy + Math.sin(ang - spread) * len);
+      lx.lineTo(ox + Math.cos(ang + spread) * len, oy + Math.sin(ang + spread) * len); lx.fill();
+    }
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000, .05); last = now; T += reduced ? 0 : dt;
+      mouse.x += (mouse.tx - mouse.x) * .04;
+      fx.clearRect(0, 0, w, h);
+      for (const p of puffs) {
+        p.x += p.v * dt * 14; if (p.x < -p.r) p.x = w + p.r; if (p.x > w + p.r) p.x = -p.r;
+        fx.globalAlpha = p.a * (.55 + .45 * Math.sin(T * .4 + p.ph));
+        fx.drawImage(spr, p.x - p.r, p.y - p.r * .6, p.r * 2, p.r * 1.2);
       }
-      // nodes back-to-front
-      P.sort((a, b) => a.z - b.z);
-      ctx.font = '500 12px "Instrument Sans", sans-serif';
-      for (const p of P) {
-        const depth = (p.z + 1) / 2, r = p.n.s * p.f * (p.n.label ? 1.9 : 1);
-        ctx.globalAlpha = (.25 + depth * .75) * p.a * (mobileL ? .6 : 1);
-        ctx.shadowBlur = 14 * depth; ctx.shadowColor = p.n.c; ctx.fillStyle = p.n.c;
-        ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, 6.283); ctx.fill();
-        ctx.shadowBlur = 0;
-        if (p.n.label && p.z > .1 && !mobileL && p.sx > W * .6) {
-          ctx.globalAlpha = Math.min(1, (p.z - .1) * 2.5) * p.a * .9;
-          ctx.fillStyle = '#E8ECFF'; ctx.fillText(p.n.label, p.sx + r + 6, p.sy + 4);
-        }
-      }
-      ctx.globalAlpha = 1;
+      fx.globalAlpha = 1;
+      lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, w, h);
+      lx.globalCompositeOperation = 'lighter'; BEAMS.forEach(b => beam(b, T));
+      lx.globalCompositeOperation = 'destination-in'; lx.drawImage(fog, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = .16; ctx.drawImage(fog, 0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.drawImage(lit, 0, 0, W, H); ctx.globalAlpha = .5; ctx.drawImage(lit, 0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       if (running && visible && !reduced) requestAnimationFrame(frame);
     }
     build(); requestAnimationFrame(frame);
     let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { build(); if (reduced) requestAnimationFrame(frame); }, 150); });
-    addEventListener('pointermove', e => { mouse.tx = (e.clientX / innerWidth - .5); mouse.ty = (e.clientY / innerHeight - .5); }, { passive: true });
-    new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was && !reduced) requestAnimationFrame(frame); }).observe(cv);
-    document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running && visible && !reduced) requestAnimationFrame(frame); });
+    addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth; }, { passive: true });
+    new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was && !reduced) { last = performance.now(); requestAnimationFrame(frame); } }).observe(cv);
+    document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running && visible && !reduced) { last = performance.now(); requestAnimationFrame(frame); } });
   })();
+  $$('.sign__word span').forEach((s, i) => s.style.setProperty('--i', i));
 
   /* ---------- Nav: scroll spy, sliding glow, progress, mobile sheet ---------- */
   const nav = $('#nav'), glow = $('.nav__glow'), links = $$('.nav__links a');
@@ -132,38 +120,40 @@
   }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
+  /* ---------- VU meters on the CRT ---------- */
+  let vuOn = [];
+  (function meters() {
+    const chans = $$('.vu__ch'), crt = $('.crt'); let seen = false;
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(crt);
+    const tick = () => chans.forEach(c => {
+      const on = vuOn.includes(c.dataset.ch);
+      c.querySelector('span').style.setProperty('--lvl', on ? (reduced ? .7 : .45 + Math.random() * .5).toFixed(2) : 0);
+    });
+    tick(); if (!reduced) setInterval(() => { if (seen && !document.hidden) tick(); }, 140);
+  })();
+
   /* ---------- Stack builder ---------- */
   const STACKS = {
-    'build,rank,grow': ['Full stack', 'One team builds the site, ranks it and markets it, all from the same topic map.', '10–14 weeks to launch, then monthly growth', 'Topic map, analytics, roadmap'],
-    'build,rank': ['Build + Rank', 'A new site architected around your topic map, with SEO running from day one.', '8–12 weeks to launch', 'Topic map, site architecture'],
+    'build,rank,grow': ['Total control', 'One crew builds the site, ranks it and markets it from the same playbook.', '10–14 weeks to launch', 'Search map, analytics, plan'],
+    'build,rank': ['Build + Rank', 'A new site built around how people search, with SEO running from day one.', '8–12 weeks to launch', 'Search map, site structure'],
     'build,grow': ['Build + Grow', 'A conversion-focused site with campaigns ready to send traffic at launch.', '8–12 weeks to launch', 'Analytics, landing pages'],
-    'rank,grow': ['Rank + Grow', 'SEO and marketing on your current site, sharing one keyword and audience plan.', 'Audit in 2 weeks, then monthly', 'Keyword map, analytics'],
+    'rank,grow': ['Rank + Grow', 'SEO and marketing on the site you already have, working one plan.', 'Audit in 2 weeks, then monthly', 'Search map, analytics'],
     'build': ['Build', 'A fast, search-ready website handed over with a CMS your team can run.', '6–10 weeks to launch', 'Design system, CMS'],
-    'rank': ['Rank', 'Semantic SEO on your current site: topic map, technical fixes and content briefs.', 'Audit in 2 weeks, then monthly', 'Topic map, schema'],
+    'rank': ['Rank', 'SEO on the site you already have: search map, technical fixes and content.', 'Audit in 2 weeks, then monthly', 'Search map, schema'],
     'grow': ['Grow', 'Paid, social and email campaigns with testing and clear attribution.', 'Campaigns live in 3–4 weeks', 'Analytics, audiences'],
-    '': ['No modules selected', 'Switch on at least one module to build your stack.', '—', '—']
+    '': ['Power is off', 'Flip on at least one department to start your regime.', '—', '—']
   };
-  const bays = $$('.bay[data-module]');
+  const bays = $$('.unit[data-module]');
   function selected() { return bays.filter(b => $('input', b).checked).map(b => b.dataset.module); }
   function renderStack() {
     const sel = selected(), [name, desc, time, shared] = STACKS[sel.join(',')];
     bays.forEach(b => b.classList.toggle('is-on', $('input', b).checked));
     $('#stack-name').textContent = name; $('#stack-desc').textContent = desc;
     $('#stack-time').textContent = time; $('#stack-shared').textContent = shared;
-    ['build', 'rank', 'grow'].forEach(m => {
-      const on = sel.includes(m);
-      $(`.wire[data-w=${m}]`).classList.toggle('on', on); $(`circle[data-n=${m}]`).classList.toggle('on', on);
-    });
-    $('.console__bus .core').classList.toggle('off', !sel.length);
+    vuOn = sel;
     const cta = $('#stack-cta'); cta.setAttribute('aria-disabled', !sel.length); cta.style.opacity = sel.length ? 1 : .45;
   }
-  bays.forEach(b => {
-    $('input', b).addEventListener('change', renderStack);
-    b.addEventListener('pointermove', e => {
-      const r = b.getBoundingClientRect();
-      b.style.setProperty('--mx', e.clientX - r.left + 'px'); b.style.setProperty('--my', e.clientY - r.top + 'px');
-    });
-  });
+  bays.forEach(b => $('input', b).addEventListener('change', renderStack));
   $('#stack-cta').addEventListener('click', e => {
     const sel = selected(); if (!sel.length) { e.preventDefault(); return; }
     $$('#contact-form input[name=modules]').forEach(i => i.checked = sel.includes(i.value));
@@ -172,13 +162,13 @@
 
   /* ---------- Module drawer ---------- */
   const DETAIL = {
-    build: { c: COLORS.ion, lede: 'Websites engineered for speed, search and the way your brand should feel.',
+    build: { c: COLORS.cyan, lede: 'The palace. Websites built for speed, search and the way your brand should feel.',
       cols: [['Deliverables', ['Brand-matched design system', 'Responsive templates for every page type', 'Motion, 3D and interactive moments where they help', 'Headless CMS or static build', 'Accessibility to WCAG 2.2 AA']],
              ['Built in from day one', ['Core Web Vitals passing at launch', 'Schema on every template', 'Clean URL and internal-link architecture', 'Analytics and conversion tracking']]] },
-    rank: { c: COLORS.plasma, lede: 'SEO that teaches search engines and AI answer engines what you are an authority on.',
-      cols: [['Deliverables', ['Topic and entity map of your market', 'Technical audit and fixes', 'Structured data across the site', 'Content briefs and on-page optimization', 'Monthly rankings and visibility report']],
+    rank: { c: COLORS.amber, lede: 'Page one, seized. SEO that gets Google and AI answers to name you first.',
+      cols: [['Deliverables', ['Search and topic map of your market', 'Technical audit and fixes', 'Structured data across the site', 'Content briefs and on-page optimization', 'Monthly rankings and visibility report']],
              ['Answer-engine readiness', ['Question-led content for AI overviews and chat answers', 'Entity consistency across your web presence', 'Authority-building internal links']]] },
-    grow: { c: COLORS.flux, lede: 'Marketing that sends the right people to the right pages, then improves what converts.',
+    grow: { c: COLORS.pink, lede: 'The masses, recruited. Marketing that sends the right people to the right pages, then doubles down on what sells.',
       cols: [['Deliverables', ['Paid search and paid social campaigns', 'Landing pages and A/B tests', 'Email and lifecycle automation', 'Audience and creative strategy']],
              ['Measurement', ['Attribution across channels', 'Monthly performance review', 'Budget recommendations tied to revenue']]] }
   };
@@ -194,24 +184,24 @@
       h3.textContent = h; items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
       div.append(h3, ul); cols.append(div);
     });
-    const inStack = $(`.bay[data-module=${m}] input`).checked;
-    $('[data-add]', drawer).textContent = inStack ? 'In your stack' : 'Add to my stack';
+    const inStack = $(`.unit[data-module=${m}] input`).checked;
+    $('[data-add]', drawer).textContent = inStack ? 'In your regime' : 'Add to my regime';
     drawer.showModal();
   }
   $$('[data-detail]').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.detail)));
   $('.drawer__close').addEventListener('click', () => drawer.close());
   drawer.addEventListener('click', e => { if (e.target === drawer) drawer.close(); });
   $('[data-add]', drawer).addEventListener('click', e => {
-    const inp = $(`.bay[data-module=${drawerMod}] input`); inp.checked = true; renderStack();
-    e.target.textContent = 'In your stack'; setTimeout(() => drawer.close(), 350);
+    const inp = $(`.unit[data-module=${drawerMod}] input`); inp.checked = true; renderStack();
+    e.target.textContent = 'In your regime'; setTimeout(() => drawer.close(), 350);
   });
 
   /* ---------- Command palette ---------- */
   const pal = $('#palette'), pin = $('.palette__input', pal), plist = $('.palette__list', pal);
   const ITEMS = [
-    ['Modules', 'Section', () => go('#modules')], ['Build module', 'Details', () => openDrawer('build')],
-    ['Rank module', 'Details', () => openDrawer('rank')], ['Grow module', 'Details', () => openDrawer('grow')],
-    ['Process', 'Section', () => go('#process')], ['Map a topic', 'Tool', () => { go('#intent'); setTimeout(() => $('#topic').focus(), 500); }],
+    ['Departments', 'Section', () => go('#departments')], ['Build', 'Department', () => openDrawer('build')],
+    ['Rank', 'Department', () => openDrawer('rank')], ['Grow', 'Department', () => openDrawer('grow')],
+    ['How it works', 'Section', () => go('#takeover')], ['Scout a market', 'Tool', () => { go('#scout'); setTimeout(() => $('#topic').focus(), 500); }],
     ['FAQ', 'Section', () => go('#faq')], ['Start a project', 'Contact', () => { go('#contact'); setTimeout(() => $('#f-name').focus(), 500); }]
   ];
   let pIdx = 0, pRes = ITEMS;
@@ -247,12 +237,12 @@
   const svg = $('#intent-svg'), NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
   function drawMap(raw) {
-    let t = raw.trim().replace(/\s+/g, ' ').toLowerCase() || 'your product';
+    let t = raw.trim().replace(/\s+/g, ' ').toLowerCase() || 'your business';
     if (t.length > 22) t = t.slice(0, 21) + '…';
     const groups = [
-      { name: 'Learn', c: COLORS.ion, a: -90, leaves: [`what is ${t}`, `how ${t} works`, `${t} benefits`, `${t} guide`] },
-      { name: 'Compare', c: COLORS.plasma, a: 30, leaves: [`best ${t}`, `${t} alternatives`, `${t} reviews`, `types of ${t}`] },
-      { name: 'Buy', c: COLORS.flux, a: 150, leaves: [`${t} cost`, `${t} near me`, `buy ${t}`, `${t} quote`] }
+      { name: 'Learn', c: COLORS.cyan, a: -90, leaves: [`what is ${t}`, `how ${t} works`, `${t} benefits`, `${t} guide`] },
+      { name: 'Compare', c: COLORS.amber, a: 30, leaves: [`best ${t}`, `${t} alternatives`, `${t} reviews`, `types of ${t}`] },
+      { name: 'Buy', c: COLORS.pink, a: 150, leaves: [`${t} cost`, `${t} near me`, `buy ${t}`, `${t} quote`] }
     ];
     const map = svg.parentElement; svg.replaceChildren(); map.classList.add('is-drawing');
     const gl = el('g'), gn = el('g'); svg.append(gl, gn);
@@ -274,7 +264,7 @@
     };
     if (svg.clientWidth >= 560) {
       svg.setAttribute('viewBox', '-370 -255 740 510'); map.style.aspectRatio = '740/510';
-      node(0, 0, 12, '#E8ECFF', t, 'pillar');
+      node(0, 0, 12, '#F1EDF7', t, 'pillar');
       groups.forEach(g => {
         const hx = Math.cos(rad(g.a)) * 125, hy = Math.sin(rad(g.a)) * 105;
         link(0, 0, hx, hy, g.c); node(hx, hy, 8, g.c, g.name, 'hub');
@@ -286,7 +276,7 @@
     } else {
       const H = 52 + groups.length * 150;
       svg.setAttribute('viewBox', `0 0 320 ${H}`); map.style.aspectRatio = `320/${H}`;
-      node(24, 30, 10, '#E8ECFF', null, 'pillar');
+      node(24, 30, 10, '#F1EDF7', null, 'pillar');
       const pt = el('text', { x: 44, y: 36, class: 'im-pillar-t' }); pt.textContent = t; gn.lastChild.append(pt);
       let y = 80;
       groups.forEach(g => {
@@ -298,7 +288,7 @@
         y += 150;
       });
     }
-    $('#intent-cap').textContent = `Topic map for ${t}: ` + groups.map(g => `${g.name}: ${g.leaves.join(', ')}`).join('. ');
+    $('#intent-cap').textContent = `Market map for ${t}: ` + groups.map(g => `${g.name}: ${g.leaves.join(', ')}`).join('. ');
     requestAnimationFrame(() => requestAnimationFrame(() => map.classList.remove('is-drawing')));
   }
   $('#intent-form').addEventListener('submit', e => { e.preventDefault(); drawMap($('#topic').value); });

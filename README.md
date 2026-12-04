@@ -1,24 +1,24 @@
-# SemantiQ
+# Clicktator
 
-Marketing site for SemantiQ — advanced websites, semantic SEO and marketing, sold as modules (Build, Rank, Grow) or as one stack.
+We rule the clicks. Site for Clicktator — websites, SEO and marketing, sold as departments (Build, Rank, Grow) or as the whole regime.
 
 Static site, no build step. Deploy the repo root to Vercel, Netlify or any static host.
 
 ## Structure
 - `index.html` — the site
 - `assets/css/style.css` — design tokens and styles
-- `assets/js/main.js` — topic-graph hero, nav, stack builder, module drawer, ⌘K palette, intent map, contact form
-- `assets/brand/` — logo (`semantiq-logo.svg`, `semantiq-logo-on-light.svg`), lettermark (`semantiq-mark.svg`), app icon, PNGs, OG image
-- `assets/fonts/` — self-hosted Unbounded + Instrument Sans (OFL)
+- `assets/js/main.js` — fog + laser hero, neon sign, nav, department rack + CRT console, drawers, ⌘K palette, market map, contact form
+- `assets/brand/` — logo (`clicktator-logo.svg`, `clicktator-logo-on-light.svg`), mark (`clicktator-mark.svg`, crowned cursor), app icon, PNGs, OG image
+- `assets/fonts/` — self-hosted Tilt Neon, Instrument Sans, VT323 (OFL)
 
 ## Before launch
-- Replace `semantiq.example` with the real domain in `index.html`, `robots.txt`, `sitemap.xml`.
+- Domain is set to `clicktator.co` in `index.html`, `robots.txt`, `sitemap.xml`. Change it there if you buy a different one.
 - Contact form: set `data-endpoint` on `#contact-form` (e.g. a Formspree URL) to post JSON, or change `CONTACT_EMAIL` in `main.js` (default fallback opens a prefilled email).
 - Stack timelines live in `STACKS` in `main.js`.
 
 ## Adding an agency
-Copy a `.bay` block in `index.html`, give it `data-module`, a `--c` color and a checkbox value, then add its entries to `STACKS`, `DETAIL` and the console wires in `main.js`.
+Copy a `.unit` block in `index.html`, give it `data-module`, a `--c` color and a checkbox value, add a `.vu__ch` meter, then add its entries to `STACKS` and `DETAIL` in `main.js`.
 
 ## Brand
-Palette: Void `#080620`, Deep `#120E33`, Ion `#45F0FF`, Plasma `#C14BFF`, Flux `#FF4FA3`, Frost `#E8ECFF`.
-Type: Unbounded (display), Instrument Sans (body).
+Palette: Ink `#07050C`, Pink tube `#FF2E88`, Cyan tube `#3DF5FF`, Amber `#FFB547`, Chalk `#F1EDF7`, unlit glass `#3A3446`.
+Type: Tilt Neon (signage), Instrument Sans (body), VT323 (CRT readouts only).
