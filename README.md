@@ -12,7 +12,7 @@ Static site, no build step. Deploy the repo root to Vercel, Netlify or any stati
 - `assets/fonts/` — self-hosted Tilt Neon, Instrument Sans, VT323 (OFL)
 
 ## Before launch
-- Domain is set to `clicktator.co` in `index.html`, `robots.txt`, `sitemap.xml`. Change it there if you buy a different one.
+- Domain is set to `obeythe.click` in `index.html`, `robots.txt`, `sitemap.xml`. Change it there if you buy a different one.
 - Contact form: set `data-endpoint` on `#contact-form` (e.g. a Formspree URL) to post JSON, or change `CONTACT_EMAIL` in `main.js` (default fallback opens a prefilled email).
 - Stack timelines live in `STACKS` in `main.js`.
 
@@ -20,5 +20,5 @@ Static site, no build step. Deploy the repo root to Vercel, Netlify or any stati
 Copy a `.unit` block in `index.html`, give it `data-module`, a `--c` color and a checkbox value, add a `.vu__ch` meter, then add its entries to `STACKS` and `DETAIL` in `main.js`.
 
 ## Brand
-Palette: Ink `#07050C`, Pink tube `#FF2E88`, Cyan tube `#3DF5FF`, Amber `#FFB547`, Chalk `#F1EDF7`, unlit glass `#3A3446`.
+Palette: white neon. Ink `#06070A`, chalk `#EEF1F6`, cool white `#E6F3FF`, warm white `#FFF2E0`, lilac white `#F4EEFF`, mint white `#E9FFF6` (Guard).
 Type: Tilt Neon (signage), Instrument Sans (body), VT323 (CRT readouts only).

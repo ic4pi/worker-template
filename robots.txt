@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://clicktator.co/sitemap.xml
+Sitemap: https://obeythe.click/sitemap.xml

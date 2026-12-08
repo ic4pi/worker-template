@@ -2,14 +2,14 @@
 (() => {
   'use strict';
   // Where "Send request" goes. Set FORM_ENDPOINT (Formspree, Basin, your API) to post JSON; otherwise it opens an email.
-  const CONTACT_EMAIL = 'hello@clicktator.co';
+  const CONTACT_EMAIL = 'hello@obeythe.click';
   const FORM_ENDPOINT = document.getElementById('contact-form')?.dataset.endpoint || '';
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const COLORS = { cyan: css('--cyan'), amber: css('--amber'), pink: css('--pink') };
+  const COLORS = { cyan: css('--cyan'), amber: css('--amber'), pink: css('--pink'), ice: css('--ice') };
   $('#yr').textContent = new Date().getFullYear();
 
   /* ---------- Hero haze: fog that catches laser beams ---------- */
@@ -26,9 +26,8 @@
     const mouse = { x: .5, tx: .5 };
     // origin x,y (fraction of hero), aim angle, sweep, speed, rgb
     const BEAMS = [
-      { x: .06, y: -.08, a: 1.05, sw: .22, sp: .21, c: '255,46,136' },
-      { x: .94, y: -.08, a: 2.05, sw: .24, sp: .17, c: '61,245,255' },
-      { x: 1.04, y: .93, a: 3.3, sw: .06, sp: .11, c: '255,181,71' }
+      { x: .06, y: -.08, a: 1.05, sw: .18, sp: .07, c: '235,242,255' },
+      { x: .94, y: -.08, a: 2.05, sw: .2, sp: .055, c: '255,255,255' }
     ];
     function build() {
       W = cv.clientWidth; H = cv.clientHeight;
@@ -44,9 +43,9 @@
     }
     function beam(b, t) {
       const ox = b.x * w, oy = b.y * h, len = Math.hypot(w, h) * 1.3;
-      const ang = b.a + Math.sin(t * b.sp + b.x * 3) * b.sw + (mouse.x - .5) * .18, spread = .02;
+      const ang = b.a + Math.sin(t * b.sp + b.x * 3) * b.sw + (mouse.x - .5) * .08, spread = .014;
       const g = lx.createLinearGradient(ox, oy, ox + Math.cos(ang) * len, oy + Math.sin(ang) * len);
-      g.addColorStop(0, `rgba(${b.c},.95)`); g.addColorStop(.6, `rgba(${b.c},.5)`); g.addColorStop(1, `rgba(${b.c},0)`);
+      g.addColorStop(0, `rgba(${b.c},.55)`); g.addColorStop(.6, `rgba(${b.c},.22)`); g.addColorStop(1, `rgba(${b.c},0)`);
       lx.fillStyle = g; lx.beginPath(); lx.moveTo(ox, oy);
       lx.lineTo(ox + Math.cos(ang - spread) * len, oy + Math.sin(ang - spread) * len);
       lx.lineTo(ox + Math.cos(ang + spread) * len, oy + Math.sin(ang + spread) * len); lx.fill();
@@ -56,7 +55,7 @@
       mouse.x += (mouse.tx - mouse.x) * .04;
       fx.clearRect(0, 0, w, h);
       for (const p of puffs) {
-        p.x += p.v * dt * 14; if (p.x < -p.r) p.x = w + p.r; if (p.x > w + p.r) p.x = -p.r;
+        p.x += p.v * dt * 7; if (p.x < -p.r) p.x = w + p.r; if (p.x > w + p.r) p.x = -p.r;
         fx.globalAlpha = p.a * (.55 + .45 * Math.sin(T * .4 + p.ph));
         fx.drawImage(spr, p.x - p.r, p.y - p.r * .6, p.r * 2, p.r * 1.2);
       }
@@ -65,8 +64,8 @@
       lx.globalCompositeOperation = 'lighter'; BEAMS.forEach(b => beam(b, T));
       lx.globalCompositeOperation = 'destination-in'; lx.drawImage(fog, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      ctx.globalAlpha = .16; ctx.drawImage(fog, 0, 0, W, H);
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.drawImage(lit, 0, 0, W, H); ctx.globalAlpha = .5; ctx.drawImage(lit, 0, 0, W, H);
+      ctx.globalAlpha = .1; ctx.drawImage(fog, 0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.globalAlpha = .7; ctx.drawImage(lit, 0, 0, W, H);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       if (running && visible && !reduced) requestAnimationFrame(frame);
     }
@@ -134,7 +133,7 @@
 
   /* ---------- Stack builder ---------- */
   const STACKS = {
-    'build,rank,grow': ['Total control', 'One crew builds the site, ranks it and markets it from the same playbook.', '10–14 weeks to launch', 'Search map, analytics, plan'],
+    'build,rank,grow': ['Build + Rank + Grow', 'One crew builds the site, ranks it and markets it from the same playbook.', '10–14 weeks to launch', 'Search map, analytics, plan'],
     'build,rank': ['Build + Rank', 'A new site built around how people search, with SEO running from day one.', '8–12 weeks to launch', 'Search map, site structure'],
     'build,grow': ['Build + Grow', 'A conversion-focused site with campaigns ready to send traffic at launch.', '8–12 weeks to launch', 'Analytics, landing pages'],
     'rank,grow': ['Rank + Grow', 'SEO and marketing on the site you already have, working one plan.', 'Audit in 2 weeks, then monthly', 'Search map, analytics'],
@@ -145,8 +144,16 @@
   };
   const bays = $$('.unit[data-module]');
   function selected() { return bays.filter(b => $('input', b).checked).map(b => b.dataset.module); }
+  function stackFor(sel) {
+    const base = sel.filter(m => m !== 'guard'), guard = sel.includes('guard');
+    if (!guard) return STACKS[base.join(',')];
+    if (!base.length) return ['Guard', 'A security team for the site you already have: audit, hardening, monitoring and backups.', 'Locked down in 1 week, then 24/7', 'Monitoring, backups'];
+    if (base.length === 3) return ['Total control', 'One crew builds the site, ranks it, markets it and guards it from the same playbook.', '10–14 weeks to launch', 'Search map, analytics, plan, security'];
+    const [n, d, t, s] = STACKS[base.join(',')];
+    return [n + ' + Guard', d + ' Guard keeps it locked down.', t, s + ', security'];
+  }
   function renderStack() {
-    const sel = selected(), [name, desc, time, shared] = STACKS[sel.join(',')];
+    const sel = selected(), [name, desc, time, shared] = stackFor(sel);
     bays.forEach(b => b.classList.toggle('is-on', $('input', b).checked));
     $('#stack-name').textContent = name; $('#stack-desc').textContent = desc;
     $('#stack-time').textContent = time; $('#stack-shared').textContent = shared;
@@ -170,7 +177,10 @@
              ['Answer-engine readiness', ['Question-led content for AI overviews and chat answers', 'Entity consistency across your web presence', 'Authority-building internal links']]] },
     grow: { c: COLORS.pink, lede: 'The masses, recruited. Marketing that sends the right people to the right pages, then doubles down on what sells.',
       cols: [['Deliverables', ['Paid search and paid social campaigns', 'Landing pages and A/B tests', 'Email and lifecycle automation', 'Audience and creative strategy']],
-             ['Measurement', ['Attribution across channels', 'Monthly performance review', 'Budget recommendations tied to revenue']]] }
+             ['Measurement', ['Attribution across channels', 'Monthly performance review', 'Budget recommendations tied to revenue']]] },
+    guard: { c: COLORS.ice, lede: 'The palace, secured. A security team that keeps your site, data and customers safe around the clock.',
+      cols: [['Deliverables', ['Security audit and hardening', 'Firewall, SSL and DDoS shield', 'Login protection and access control', 'Malware scanning and cleanup', 'Daily off-site backups with fast restore']],
+             ['Always on', ['24/7 uptime and threat monitoring', 'Patch and update management', 'Incident response if anything gets through', 'Monthly security report']]] }
   };
   const drawer = $('#drawer'); let drawerMod = null;
   function openDrawer(m) {
@@ -200,7 +210,7 @@
   const pal = $('#palette'), pin = $('.palette__input', pal), plist = $('.palette__list', pal);
   const ITEMS = [
     ['Departments', 'Section', () => go('#departments')], ['Build', 'Department', () => openDrawer('build')],
-    ['Rank', 'Department', () => openDrawer('rank')], ['Grow', 'Department', () => openDrawer('grow')],
+    ['Rank', 'Department', () => openDrawer('rank')], ['Grow', 'Department', () => openDrawer('grow')], ['Guard', 'Department', () => openDrawer('guard')],
     ['How it works', 'Section', () => go('#takeover')], ['Scout a market', 'Tool', () => { go('#scout'); setTimeout(() => $('#topic').focus(), 500); }],
     ['FAQ', 'Section', () => go('#faq')], ['Start a project', 'Contact', () => { go('#contact'); setTimeout(() => $('#f-name').focus(), 500); }]
   ];
