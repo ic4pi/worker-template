@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   // Where "Send request" goes. Set FORM_ENDPOINT (Formspree, Basin, your API) to post JSON; otherwise it opens an email.
-  const CONTACT_EMAIL = 'hello@obeythe.click';
+  const CONTACT_EMAIL = 'hello@obeytheclick.com';
   const FORM_ENDPOINT = document.getElementById('contact-form')?.dataset.endpoint || '';
 
   const $ = (s, r = document) => r.querySelector(s);
